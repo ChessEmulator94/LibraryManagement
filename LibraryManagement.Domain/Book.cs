@@ -25,10 +25,18 @@ public sealed class Book : EventSourced<Book, BookId>
 
     public Result<Book> Decide(RegisterBook command)
     {
-        // TODO: Implement book registration
-        // - Apply BookRegistered event
-        // Hint: Use ApplyEvent method and return Result<Book>
-        throw new NotImplementedException();
+        // Register a new book by applying the BookRegistered event
+        // The ApplyEvent method will:
+        // 1. Call the When(BookRegistered) handler to update state
+        // 2. Add the event to uncommitted events
+        // 3. Return Result<Book> containing this aggregate
+        return ApplyEvent(new BookRegistered
+        {
+            BookId = command.BookId,
+            Isbn = command.Isbn,
+            Title = command.Title,
+            Author = command.Author
+        });
     }
 
     public Result<Book> Decide(BorrowBook command)
@@ -58,9 +66,12 @@ public sealed class Book : EventSourced<Book, BookId>
 
     internal void When(BookRegistered @event)
     {
-        // TODO: Update aggregate state when book is registered
-        // Set: _isbn, _title, _author, _status
-        throw new NotImplementedException();
+        // Update the aggregate state based on the event
+        // This is called by the EventSourced base class after an event is applied
+        _isbn = @event.Isbn;
+        _title = @event.Title;
+        _author = @event.Author;
+        _status = BookStatus.Available;
     }
 
     internal void When(BookBorrowed @event)

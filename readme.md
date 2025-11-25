@@ -1,8 +1,8 @@
 ## YOUR TASKS
 
 ### Task 1: Complete Book Aggregate
-1. Implement the three `Decide` methods in `Book.cs`
-2. Implement the three `When` methods in `Book.cs`
+1. Implement the `Decide` methods in `Book.cs`
+2. Implement the `When` methods in `Book.cs`
 3. Follow the business rules in the comments
 4. Use the `Result<T>` pattern for validation
 
