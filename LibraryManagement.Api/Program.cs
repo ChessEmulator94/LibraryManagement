@@ -6,10 +6,29 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<IBookRepository, InMemoryBookRepository>();
 builder.Services.AddScoped<BookCommandHandler>();
 
+// Add Swagger/OpenAPI
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new() 
+    { 
+        Title = "Library Management API", 
+        Version = "v1",
+        Description = "A simple library management system demonstrating event sourcing and domain-driven design"
+    });
+});
+
 var app = builder.Build();
 
-// Minimal API endpoints
-var books = app.MapGroup("/api/books");
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "Library Management API v1");
+    options.RoutePrefix = string.Empty;
+});
+
+var books = app.MapGroup("/api/books")
+    .WithTags("Books");
 
 books.MapPost("/register", async (
     RegisterBookRequest request,
@@ -31,7 +50,11 @@ books.MapPost("/register", async (
     return result.IsValid
         ? Results.Ok(new { command.BookId })
         : Results.BadRequest(result.Messages);
-});
+})
+.WithName("RegisterBook")
+.WithDescription("Register a new book in the library system")
+.Produces(200)
+.Produces(400);
 
 books.MapPost("/{id}/borrow", async (
     Guid id,
@@ -49,7 +72,11 @@ books.MapPost("/{id}/borrow", async (
     return result.IsValid
         ? Results.Ok()
         : Results.BadRequest(result.Messages);
-});
+})
+.WithName("BorrowBook")
+.WithDescription("Borrow a book from the library")
+.Produces(200)
+.Produces(400);
 
 books.MapPost("/{id}/return", async (
     Guid id,
@@ -66,7 +93,11 @@ books.MapPost("/{id}/return", async (
     return result.IsValid
         ? Results.Ok()
         : Results.BadRequest(result.Messages);
-});
+})
+.WithName("ReturnBook")
+.WithDescription("Return a borrowed book to the library")
+.Produces(200)
+.Produces(400);
 
 app.Run();
 
