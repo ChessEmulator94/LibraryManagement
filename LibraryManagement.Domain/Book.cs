@@ -64,7 +64,7 @@ public sealed class Book : EventSourced<Book, BookId>
     // TODO 2: IMPLEMENT EVENT HANDLERS
     // ==========================================
 
-    internal void When(BookRegistered @event)
+    public void When(BookRegistered @event)
     {
         // Update the aggregate state based on the event
         // This is called by the EventSourced base class after an event is applied
@@ -74,14 +74,14 @@ public sealed class Book : EventSourced<Book, BookId>
         _status = BookStatus.Available;
     }
 
-    internal void When(BookBorrowed @event)
+    public void When(BookBorrowed @event)
     {
         // TODO: Update aggregate state when book is borrowed
         // Set: _status, _borrowedBy
         throw new NotImplementedException();
     }
 
-    internal void When(BookReturned @event)
+    public void When(BookReturned @event)
     {
         // TODO: Update aggregate state when book is returned
         // Set: _status, _borrowedBy (clear it)
