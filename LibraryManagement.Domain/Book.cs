@@ -43,11 +43,28 @@ public sealed class Book : EventSourced<Book, BookId>
     {
         // TODO: Implement borrowing logic with validation
         // Business Rules:
-        // - Book must be Available (not Borrowed or Reserved)
+        // - Book must be Available (not Borrowed or Reserved)d
         // - DueDate must be in the future
         // - Apply BookBorrowed event if valid
         // Hint: Use Result.WithMessages<Book>(...) for errors
-        throw new NotImplementedException();
+        DateOnly today = DateOnly.FromDateTime(DateTime.Now);
+
+        if (_status != BookStatus.Available)
+        {
+            return Result.WithMessages<Book>(ValidationMessage.Error("Book is not available"));    
+        }
+        if (!(command.DueDate > today))
+        {
+            return Result.WithMessages<Book>(ValidationMessage.Error("Due date is not in the future"));
+        }
+
+        return ApplyEvent(new BookBorrowed
+        {
+            BookId = command.BookId,
+            BorrowedBy = command.MemberId,
+            BorrowDate = today,
+            DueDate = command.DueDate,
+        });
     }
 
     public Result<Book> Decide(ReturnBook command)

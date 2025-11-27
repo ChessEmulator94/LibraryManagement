@@ -47,9 +47,35 @@ public class BookTests
         // Assert
         Assert.True(result.IsValid);
         // TODO: Add more assertions
+        Assert.Single(book.UncommittedEvents);
+        Assert.IsType<BookBorrowed>(book.UncommittedEvents.First());
+
     }
 
     // TODO: Add test for BorrowBook_ShouldFail_WhenBookIsAlreadyBorrowed
+    [Fact]
+    public void BorrowBook_ShouldFail_WhenBookIsAlreadyBorrowed()
+    {
+        // Arrange
+        var book = CreateRegisteredBook();
+        var memberId = MemberId.Next();
+        var command = new BorrowBook
+        {
+            BookId = book.Id,
+            MemberId = memberId,
+            DueDate = DateOnly.FromDateTime(DateTime.Today.AddDays(14))
+        };
+
+        // Act
+        var firstResult = book.Decide(command);
+        var secondResult = book.Decide(command);
+
+        // Assert
+        // TODO: Add more assertions
+        Assert.True(firstResult.IsValid);
+        Assert.True(!secondResult.IsValid);
+        Assert.Equal("Book is not available",secondResult.Messages[0].Message);
+    }
 
     // TODO: Add test for ReturnBook_ShouldSucceed_WhenBorrowedByCorrectMember
 
