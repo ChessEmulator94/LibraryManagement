@@ -49,7 +49,6 @@ public class BookTests
         // TODO: Add more assertions
         Assert.Single(book.UncommittedEvents);
         Assert.IsType<BookBorrowed>(book.UncommittedEvents.First());
-
     }
 
     // TODO: Add test for BorrowBook_ShouldFail_WhenBookIsAlreadyBorrowed
@@ -73,16 +72,92 @@ public class BookTests
         // Assert
         // TODO: Add more assertions
         Assert.True(firstResult.IsValid);
-        Assert.True(!secondResult.IsValid);
+        Assert.False(secondResult.IsValid);
         Assert.Equal("Book is not available",secondResult.Messages[0].Message);
     }
 
     // TODO: Add test for ReturnBook_ShouldSucceed_WhenBorrowedByCorrectMember
+    [Fact]
+    public void ReturnBook_ShouldSucceed_WhenBorrowedByCorrectMember()
+    {
+        // Arrange
+        var book = CreateRegisteredBook();
+        var memberId = MemberId.Next();
+        var borrowCommand = new BorrowBook
+        {
+            BookId = book.Id,
+            MemberId = memberId,
+            DueDate = DateOnly.FromDateTime(DateTime.Today.AddDays(14))
+        };
+        var returnCommand = new ReturnBook
+        {
+            BookId = book.Id,
+            MemberId = memberId
+        };
+
+        // Act
+        var resultBorrow = book.Decide(borrowCommand);
+        var resultReturn = book.Decide(returnCommand);
+
+        // Assert
+        Assert.True(resultReturn.IsValid);
+        Assert.IsType<BookReturned>(book.UncommittedEvents.Last());
+    }
 
     // TODO: Add test for ReturnBook_ShouldFail_WhenReturnedByWrongMember
+    [Fact]
+    public void ReturnBook_ShouldFail_WhenReturnedByWrongMember()
+    {
+        // Arrange
+        var book = CreateRegisteredBook();
+        var memberId = MemberId.Next();
+        var borrowCommand = new BorrowBook
+        {
+            BookId = book.Id,
+            MemberId = memberId,
+            DueDate = DateOnly.FromDateTime(DateTime.Today.AddDays(14))
+        };
+        
+        var wrongMember = MemberId.Next();
+        var returnCommand = new ReturnBook
+        {
+            BookId = book.Id,
+            MemberId = wrongMember
+        };
+
+        // Act
+        var resultBorrow = book.Decide(borrowCommand);
+        var resultReturn = book.Decide(returnCommand);
+
+        // Assert
+        Assert.False(resultReturn.IsValid);
+        Assert.IsType<ValidationMessage>(resultReturn.Messages[0]);
+        Assert.Equal("Book may only be returned by initial borrowing party",resultReturn.Messages[0].Message);
+    }
+
+    [Fact]
+    public void ReturnBook_ShouldFail_WhenBookIsNotAlreadyBorrowed()
+    {
+        // Arrange
+        var book = CreateRegisteredBook();
+        var memberId = MemberId.Next();
+
+        var returnCommand = new ReturnBook
+        {
+            BookId = book.Id,
+            MemberId = memberId
+        };
+
+        // Act
+        var resultReturn = book.Decide(returnCommand);
+
+        // Assert
+        Assert.False(resultReturn.IsValid);
+        Assert.IsType<ValidationMessage>(resultReturn.Messages[0]);
+        Assert.Equal("Book is not already borrowed",resultReturn.Messages[0].Message);
+    }
 
     // TODO: Add test for ReserveBook_ShouldSucceed_WhenBookIsAvailable
-
     private static Book CreateRegisteredBook()
     {
         var book = new Book();

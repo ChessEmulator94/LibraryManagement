@@ -74,7 +74,23 @@ public sealed class Book : EventSourced<Book, BookId>
         // - Book must be Borrowed
         // - Only the person who borrowed can return it
         // - Apply BookReturned event if valid
-        throw new NotImplementedException();
+        if (_status != BookStatus.Borrowed)
+        {
+            return Result.WithMessages<Book>(ValidationMessage.Error("Book is not already borrowed"));
+        } 
+        if (_borrowedBy != command.MemberId)
+        {
+            return Result.WithMessages<Book>(ValidationMessage.Error("Book may only be returned by initial borrowing party"));
+        }
+        
+        DateOnly today = DateOnly.FromDateTime(DateTime.Now);
+
+        return ApplyEvent(new BookReturned
+        {
+            BookId = command.BookId,
+            ReturnedBy = command.MemberId,
+            ReturnDate = today
+        });
     }
 
     // ==========================================
