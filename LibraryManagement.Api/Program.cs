@@ -99,9 +99,31 @@ books.MapPost("/{id}/return", async (
 .Produces(200)
 .Produces(400);
 
+books.MapPost("/{id}/reserve", async (
+    Guid id,
+    ReserveBookRequest request,
+    BookCommandHandler handler) =>
+{
+    var command = new ReserveBook
+    {
+        BookId = BookId.From(id),
+        MemberId = MemberId.From(request.MemberId)
+    };
+
+    var result = await handler.Handle(command);
+    return result.IsValid
+        ? Results.Ok()
+        : Results.BadRequest(result.Messages);
+})
+.WithName("ReserveBook")
+.WithDescription("Reserve a book from the library")
+.Produces(200)
+.Produces(400);
+
 app.Run();
 
 // Request DTOs
 record RegisterBookRequest(string Isbn, string Title, string Author);
 record BorrowBookRequest(Guid MemberId, DateOnly DueDate);
 record ReturnBookRequest(Guid MemberId);
+record ReserveBookRequest(Guid MemberId);
