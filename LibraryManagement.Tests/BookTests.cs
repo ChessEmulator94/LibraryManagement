@@ -158,6 +158,56 @@ public class BookTests
     }
 
     // TODO: Add test for ReserveBook_ShouldSucceed_WhenBookIsAvailable
+    [Fact]
+    public void ReserveBook_ShouldSucceed_WhenBookIsAvailable()
+    {
+        // Arrange
+        var book = CreateRegisteredBook();
+        var memberId = MemberId.Next();
+
+        var reserveCommand = new ReserveBook
+        {
+            BookId = book.Id,
+            MemberId = memberId
+        };
+
+        // Act
+        var resultReserve = book.Decide(reserveCommand);
+
+        // Assert    
+        Assert.True(resultReserve.IsValid);
+        Assert.IsType<BookReserved>(book.UncommittedEvents.Last());
+    }
+    
+    [Fact]
+    public void ReserveBook_ShouldFail_WhenBookIsNotAvailable()
+    {
+        // Arrange
+        var book = CreateRegisteredBook();
+        var memberId = MemberId.Next();
+        var borrowCommand = new BorrowBook
+        {
+            BookId = book.Id,
+            MemberId = memberId,
+            DueDate = DateOnly.FromDateTime(DateTime.Today.AddDays(14))
+        };
+        var reserveCommand = new ReserveBook
+        {
+            BookId = book.Id,
+            MemberId = memberId
+        };
+
+        // Act
+        var resultBorrow = book.Decide(borrowCommand);
+        var resultReserve = book.Decide(reserveCommand);
+
+        // Assert    
+        Assert.False(resultReserve.IsValid);
+        Assert.IsType<ValidationMessage>(resultReserve.Messages[0]);
+        Assert.Equal("Book is not available",resultReserve.Messages[0].Message);
+    }
+
+
     private static Book CreateRegisteredBook()
     {
         var book = new Book();

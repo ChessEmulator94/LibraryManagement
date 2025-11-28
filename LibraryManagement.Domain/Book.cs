@@ -93,6 +93,24 @@ public sealed class Book : EventSourced<Book, BookId>
         });
     }
 
+    public Result<Book> Decide(ReserveBook command)
+    {
+        // TODO: Add Decide method for ReserveBook command
+        // Business Rules:
+        // - Book must be Available (not already Reserved or Borrowed)
+        // - Apply BookReserved event
+        if (_status != BookStatus.Available)
+        {
+            return Result.WithMessages<Book>(ValidationMessage.Error("Book is not available"));
+        } 
+
+        return ApplyEvent(new BookReserved
+        {
+            BookId = command.BookId,
+            ReservedBy = command.MemberId
+        });
+    }
+
     // ==========================================
     // TODO 2: IMPLEMENT EVENT HANDLERS
     // ==========================================
@@ -121,6 +139,14 @@ public sealed class Book : EventSourced<Book, BookId>
         // Set: _status, _borrowedBy (clear it)
         _status = BookStatus.Available;
         _borrowedBy = null;
+    }
+
+    public void When(BookReserved @event)
+    {
+        // TODO: Add When method for BookReserved event
+        // Set: _status = BookStatus.Reserved, _reservedBy
+        _status = BookStatus.Reserved;
+        _reservedBy = @event.ReservedBy;
     }
 
     // ==========================================
