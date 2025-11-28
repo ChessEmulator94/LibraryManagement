@@ -103,7 +103,8 @@ public sealed class Book : EventSourced<Book, BookId>
     {
         // TODO: Update aggregate state when book is returned
         // Set: _status, _borrowedBy (clear it)
-        throw new NotImplementedException();
+        _status = BookStatus.Available;
+        _borrowedBy = null;
     }
 
     // ==========================================
