@@ -26,3 +26,7 @@ public sealed record BookReturned : BookEvent
 }
 
 // TODO: Add BookReserved event for the new feature
+public sealed record BookReserved : BookEvent
+{
+    public required MemberId ReservedBy {get; init; }
+}

@@ -24,3 +24,7 @@ public sealed record ReturnBook : BookCommand
 }
 
 // TODO: Add ReserveBook command for the new feature
+public sealed record ReserveBook : BookCommand
+{
+    public required MemberId MemberId { get; init; }
+}
