@@ -76,6 +76,27 @@ public class BookTests
         Assert.Equal("Book is not available",secondResult.Messages[0].Message);
     }
 
+        [Fact]
+    public void BorrowBook_ShouldFail_WhenDueDateIsNotInFuture()
+    {
+        // Arrange
+        var book = CreateRegisteredBook();
+        var memberId = MemberId.Next();
+        var command = new BorrowBook
+        {
+            BookId = book.Id,
+            MemberId = memberId,
+            DueDate = DateOnly.FromDateTime(DateTime.Today)
+        };
+
+        // Act
+        var firstResult = book.Decide(command);
+
+        // Assert
+        Assert.False(firstResult.IsValid);
+        Assert.Equal("Due date is not in the future",firstResult.Messages[0].Message);
+    }
+
     // TODO: Add test for ReturnBook_ShouldSucceed_WhenBorrowedByCorrectMember
     [Fact]
     public void ReturnBook_ShouldSucceed_WhenBorrowedByCorrectMember()
